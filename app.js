@@ -329,11 +329,11 @@ function exige(ok) { if (!ok) toast(T('You do not have permission for this.', 'N
 
 /* ── ruta ── */
 const ruta = () => (location.hash.replace(/^#\/?/, '') || 'inicio').split('/').map(decodeURIComponent);
-let porClic = false, RUTA = location.hash; const POS = {};
-const ir = r => { if (location.hash === '#/' + r) render(); else { porClic = true; location.hash = '#/' + r; } };
+let porClic = false, RUTA = location.hash; const POS = {}, guardaY = () => { POS[RUTA] = scrollY; }, ponY = y => { const f = () => { if (Math.abs(scrollY - y) > 2) window.scrollTo(0, y); }; f(); requestAnimationFrame(f); setTimeout(f, 60); }; // Safari mueve la página después de volver atrás
+const ir = r => { if (location.hash === '#/' + r) render(); else { guardaY(); porClic = true; location.hash = '#/' + r; } };
 
 /* ── ventanas (dialog nativo: atrapa el foco y cierra con Esc) ── */
-function abrir(tipo, args = {}) { UI.modal = { tipo, args }; pintarModal(true); if (UI.modal && !(history.state && history.state.m)) history.pushState({ m: 1 }, ''); }
+function abrir(tipo, args = {}) { if (!UI.modal) guardaY(); UI.modal = { tipo, args }; pintarModal(true); if (UI.modal && !(history.state && history.state.m)) history.pushState({ m: 1 }, ''); }
 function cerrar() { UI.modal = null; const d = $('#modal'); if (d.contains(TOAST)) document.body.append(TOAST); if (d.open) d.close(); }
 const camposM = () => $$('form [name]', $('#modal')).filter(i => i.type !== 'radio'), valorDe = i => i.type === 'checkbox' ? String(i.checked) : i.value;
 const sucio = () => !!UI.modal && (!!UI.arch || camposM().some(i => i.dataset.ini !== undefined && valorDe(i) !== i.dataset.ini));
@@ -405,7 +405,7 @@ document.addEventListener('scroll', e => { if (e.target.matches && e.target.matc
 const ACCIONES = {}, HACER = {}, FORMS = {}, CAMBIOS = {}, CAMBIOS_VER = {}, VISTAS = {}, MODALES = {};
 const soloVista = () => { if (SES.como) { toast(T('View only. Exit to make changes.', 'Solo vista. Sal para hacer cambios.'), 'mal'); return true; } return false; };
 document.addEventListener('click', e => {
-  const en = e.target.closest('a[href^="#/"]'); if (en && !en.matches('.vol')) { porClic = true; setTimeout(() => { porClic = false; }, 60); }
+  const en = e.target.closest('a[href^="#/"]'); if (en && !en.matches('.vol')) { guardaY(); porClic = true; setTimeout(() => { porClic = false; }, 60); }
   const b = e.target.closest('[data-a]'); if (!b) { if (UI.global && !e.target.closest('.glob')) { UI.global = ''; render(); } if (e.target.id === 'modal') pedirCerrar(); return; }
   const a = b.dataset.a; if (ACCIONES[a]) ACCIONES[a](b.dataset, b, e); else if (HACER[a] && !soloVista()) HACER[a](b.dataset, b, e);
 });
@@ -426,8 +426,8 @@ let tBus; document.addEventListener('input', e => { const c = e.target.closest('
 /* Atrás: primero cierra la ventana abierta; al volver a una lista, queda donde estaba */
 history.scrollRestoration = 'manual';
 window.addEventListener('popstate', e => { if (porClic || (e.state && e.state.m)) return;
-  if (location.hash !== RUTA) return; if (UI.modal) { if (sucio()) { history.pushState({ m: 1 }, ''); return pedirCerrar(); } return cerrar(); } history.back(); });
-window.addEventListener('hashchange', () => { const volver = !porClic; porClic = false; POS[RUTA] = scrollY; UI.menu = false; UI.global = ''; UI.pas = null; cerrar(); render(); window.scrollTo(0, volver ? POS[location.hash] || 0 : 0); const m = $('#contenido'); if (m) m.focus({ preventScroll: true }); });
+  if (location.hash !== RUTA) return; if (UI.modal) { if (sucio()) { history.pushState({ m: 1 }, ''); return pedirCerrar(); } cerrar(); return ponY(POS[RUTA] || 0); } history.back(); });
+window.addEventListener('hashchange', () => { const volver = !porClic; porClic = false; UI.menu = false; UI.global = ''; UI.pas = null; cerrar(); render(); volver ? ponY(POS[location.hash] || 0) : window.scrollTo(0, 0); const m = $('#contenido'); if (m) m.focus({ preventScroll: true }); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && (UI.menu || UI.global)) { UI.menu = false; UI.global = ''; render(); } });
 
 Object.assign(ACCIONES, {
@@ -704,7 +704,7 @@ HACER.marcaSal = d => { const s = sal(d.id), j = jug(s.jugador), de = { aprobada
 FORMS.rechazar = (v, { id }) => { const s = sal(id), j = jug(s.jugador); if (!exige(aprobar('salidas', j))) return; s.estado = 'rechazada'; s.por = real().id; s.motivo = v.motivo.trim(); anotar('salidas', 'Declined a leave', 'Rechazó una salida', nom(j), { antes: 'pendiente', despues: 'rechazada', g: 'salEst' }); cerrar(); render(); toast(T('Declined. The family can see the reason.', 'Rechazada. La familia ya ve el motivo.')); };
 HACER.pedirSalida = d => exige(editar('salidas')) && abrir('pedirSalida', { id: d.id });
 MODALES.pedirSalida = ({ id }) => { const js = misJug(), m = isoDia(new Date(Date.now() + 2 * 864e5)), min = esFam() ? ` min="${isoDia()}T00:00"` : ''; if (!js.length) return null; return { titulo: esFam() ? T('Request a leave', 'Pedir una salida') : T('Add leave', 'Agregar salida'), form: 'pedirSalida', cuerpo: `<div class="cam2">${campo(T('Player', 'Jugador'), sel('jugador', js.map(j => [j.id, nom(j)]), id || js[0].id))}${campo(T('Type', 'Tipo'), sel('tipo', opG('salTipo'), 'dia'))}${campo(T('Leaves', 'Sale'), `<input type="datetime-local" name="desde" required value="${m}T10:00"${min}>`)}${campo(T('Returns', 'Regresa'), `<input type="datetime-local" name="hasta" required value="${m}T19:00"${min}>`)}${campo(T('Where to', 'A dónde'), '<input name="destino" required maxlength="80">')}${campo(T('Responsible adult', 'Adulto responsable'), '<input name="adulto" required maxlength="80">')}${campo(T('Phone', 'Teléfono'), '<input name="tel" type="tel" required maxlength="30">')}</div>${campo(T('Type your full name to sign', 'Escribe tu nombre completo para firmar'), '<input name="firmado" required maxlength="80" class="fir" autocomplete="off">')}<label class="chk"><input type="checkbox" name="ok" required><span>${T('I authorize this leave and take responsibility for the player during it.', 'Autorizo esta salida y me hago responsable del jugador mientras dure.')}</span></label>`, pie: pieForm(T('Sign and send', 'Firmar y enviar')) }; };
-FORMS.pedirSalida = d => { const j = jug(d.jugador); if (!exige(editar('salidas', j))) return; if (d.hasta <= d.desde) return toast(T('The return must be after the exit.', 'El regreso tiene que ser después de la salida.'), 'mal'); S.salidas.push({ id: nuevoId('s'), jugador: j.id, tipo: d.tipo, desde: new Date(d.desde).toISOString(), hasta: new Date(d.hasta).toISOString(), destino: d.destino.trim(), adulto: d.adulto.trim(), tel: d.tel, estado: 'pendiente', firmado: d.firmado.trim(), pedido: new Date().toISOString() }); anotar('salidas', 'Requested and signed a leave', 'Pidió y firmó una salida', nom(j), { despues: 'pendiente', g: 'salEst' }); cerrar(); render(); toast(T('Request sent. The campus director will answer it.', 'Solicitud enviada. La responde el director de campus.')); };
+FORMS.pedirSalida = d => { const j = jug(d.jugador); if (!exige(editar('salidas', j))) return; if (esFam() && d.desde < isoDia()) return toast(T('The leave cannot be in the past.', 'La salida no puede ser en el pasado.'), 'mal'); if (d.hasta <= d.desde) return toast(T('The return must be after the exit.', 'El regreso tiene que ser después de la salida.'), 'mal'); S.salidas.push({ id: nuevoId('s'), jugador: j.id, tipo: d.tipo, desde: new Date(d.desde).toISOString(), hasta: new Date(d.hasta).toISOString(), destino: d.destino.trim(), adulto: d.adulto.trim(), tel: d.tel, estado: 'pendiente', firmado: d.firmado.trim(), pedido: new Date().toISOString() }); anotar('salidas', 'Requested and signed a leave', 'Pidió y firmó una salida', nom(j), { despues: 'pendiente', g: 'salEst' }); cerrar(); render(); toast(T('Request sent. The campus director will answer it.', 'Solicitud enviada. La responde el director de campus.')); };
 
 /* ── pagos ── */
 const monto = (n, j) => sens('montos', j) ? usd(n) : '•••';
