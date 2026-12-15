@@ -109,7 +109,7 @@ function sembrar() {
   // ── usuarios ──
   const U = (id, nombre, rol, x = {}) => ({ id, nombre, correo: correo(nombre), rol, estado: 'activo', ultimo: H(-1, 18), exc: { niveles: {}, sens: {} }, ...x });
   const usuarios = [
-    U('u1', 'Marco Velloni', 'admin', { ultimo: H(0, 8, 5) }), U('u9', 'Greta Salvemini', 'admin', { ultimo: H(-2, 16) }), U('u2', 'Tessa Corbridge', 'admisiones', { ultimo: H(0, 8, 40) }), U('u3', 'Bruno Altavilla', 'campus', { ultimo: H(0, 7, 15) }),
+    U('u1', 'Kevin', 'admin', { ultimo: H(0, 8, 5) }), U('u9', 'Greta Salvemini', 'admin', { ultimo: H(-2, 16) }), U('u2', 'Tessa Corbridge', 'admisiones', { ultimo: H(0, 8, 40) }), U('u3', 'Bruno Altavilla', 'campus', { ultimo: H(0, 7, 15) }),
     U('u4', 'Dario Penneschi', 'entrenador', { equipo: 'U17', ultimo: H(-1, 20) }), U('u10', 'Ivo Carminetti', 'entrenador', { equipo: 'U19', ultimo: H(-1, 19) }), U('u11', 'Sandro Pellicari', 'entrenador', { equipo: 'U15', ultimo: H(-7, 19) }),
     U('u5', 'Helen Marchbanks', 'profesor', { grupo: 'G11', ultimo: H(-1, 15) }), U('u16', 'Colin Ravensmoor', 'profesor', { grupo: 'G9', estado: 'invitado', ultimo: '' }), U('u6', 'Livia Roncaglio', 'medico', { ultimo: H(0, 9) }), U('u7', 'Owen Prattley', 'finanzas', { ultimo: H(-1, 17) }),
     U('u8', 'Marla Ashgrove', 'familia', { hijos: ['p1', 'p2'], ultimo: H(0, 6, 50) }), U('u12', 'Ramiro Valdemoro', 'familia', { hijos: ['p3'], ultimo: H(-3, 21) }), U('u13', 'Luana Pentelhado', 'familia', { hijos: ['p4'], ultimo: H(-6, 12) }),
@@ -210,7 +210,7 @@ function sembrar() {
 }
 
 /* Portal Juventus Residency · núcleo: estado, idioma, textos comunes, navegación y ventanas. Sin librerías ni conexiones. */
-const CLAVE = 'jrp_estado_v1', $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+const CLAVE = 'jrp_estado_v2', $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
 const leerLS = (k, s = localStorage) => { try { return JSON.parse(s.getItem(k)); } catch { return null; } };
 let LANG = (() => { const q = new URLSearchParams(location.search).get('lang'), g = leerLS('jrp_lang'); return ['en', 'es'].includes(q) ? q : g || ((navigator.language || 'en').startsWith('es') ? 'es' : 'en'); })();
 const T = (en, es) => LANG === 'es' ? es : en;
