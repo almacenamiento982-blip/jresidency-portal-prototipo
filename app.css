@@ -281,3 +281,10 @@ dialog.dp-pres{width:min(1040px,calc(100vw - 32px))}.dp-rot{display:flex;gap:8px
 .dp-blq{padding:0}.dp-blq>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 18px;cursor:pointer}.dp-blq>summary::-webkit-details-marker{display:none}.dp-blq>summary>span{flex:1;min-width:0}.dp-blq>summary b{display:block;font:700 21px/1.15 "Juventus Fans",sans-serif;text-transform:uppercase}.dp-blq>summary small{margin-top:2px}.dp-blq>summary .ic{transition:transform .15s}.dp-blq[open]>summary .ic{transform:rotate(90deg)}.dp-blq>summary:focus-visible{outline:3px solid #1a73e8;outline-offset:-3px;border-radius:var(--r)}
 .dp-bd{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 12px}.dp-bc{padding:0 18px 18px}.dp-bc>p+p,.dp-bc>p+div,.dp-bc>div+p{margin-top:10px}
 .dp-port .bt,.dp-cab .bt,.dp-blq .bt{white-space:normal;text-align:center;max-width:100%}
+
+/* comidas */
+.com-m{margin-bottom:14px}.com-m button{min-width:96px}.segm .on.com-g{background:#5f5f5b;color:#fff}.com-tw{overflow-x:auto}.com-t{width:100%}.com-t td,.com-t thead th:not(:first-child){text-align:center!important}.com-t th[scope=row]{font-weight:400}.com-t tfoot th{font-weight:600}.com-n *{color:var(--roj)}.com-c{margin-top:12px}.com-e{display:inline-block;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600;background:#ececea;color:#3b3b3b}.com-e.verde{background:#e3f2e8;color:#17623a}.com-e.rojo{background:#fbe4e1;color:#9c1f18}.com-r .tar .tw{border-radius:0}
+@media (max-width:900px){.com-r .tw:not(.fija) tr{padding:12px 0;margin:0;border-top:1px solid var(--l);border-radius:0}}
+@media (max-width:760px){.com-m{display:flex}.com-m button{flex:1;min-width:0;padding:8px 4px}.com-t th,.com-t td{padding:9px 4px!important;font-size:13.5px}.com-t th:first-child{max-width:112px;white-space:normal}.com-e{padding:3px 6px;font-size:12.5px}}
+@media (max-width:350px){.com-t th,.com-t td{padding:8px 2px!important;font-size:12.5px}.com-e{padding:3px 4px;font-size:12px}}
+.com-t tfoot b{border:0!important}
