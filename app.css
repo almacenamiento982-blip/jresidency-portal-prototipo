@@ -165,6 +165,9 @@ dialog #toast{bottom:92px}
 @media (max-width:350px){.tw:not(.fija) td.acc2 .segm button{font-size:13.5px;padding:8px 2px}.tw:not(.fija) td.acc2 .segm{min-width:0}.tw:not(.fija) td.acc2{min-width:0;max-width:100%}}
 @media (max-width:760px){.fils>.bt{flex:1 1 100%;white-space:normal}}
 .tar+.fils,.rej+.fils{margin-top:18px}
+.idi-c{flex:none}.idi-c select{width:70px;padding:8px 6px 8px 12px;font-weight:600;font-size:16px}
+@media (min-width:1181px){.ent-f{position:sticky;top:16px;height:calc(100dvh - 32px)}}
+@media (max-width:400px){.tar-t{flex-wrap:wrap}.bt{white-space:normal}}
 
 /* operación: habitaciones, edificio y mantenimiento, logística */
 .op-sep{font-size:20px;margin:22px 0 10px}.op-sep:first-of-type{margin-top:6px}
